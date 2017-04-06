@@ -29,12 +29,12 @@
   
     rebuild: veryclean everything
                 
-    clean :
-        rm -fr *.so
-        rm -fr *.o
+    clean :  
+        -rm -fr *.so
+        -rm -fr *.o
     
     veryclean : clean
-        rm -fr $(TARGET)
+        -rm -fr $(TARGET)
   
     $(TARGET) : $(OBJS)
         $(CC) $(CXXFLAGS) -o $@ $(OBJS) $(LDFLAGS) $(LIBS)
@@ -116,10 +116,10 @@
     rebuild: veryclean everything
                 
     clean :
-        rm -fr *.o
+        -rm -fr *.o
     
     veryclean : clean
-        rm -fr $(TARGET)
+        -rm -fr $(TARGET)
   
     $(TARGET) : $(OBJS)
        $(CC) $(CXXFLAGS) $(SHARE) $@ $(OBJS) $(LDFLAGS) $(LIBS)
