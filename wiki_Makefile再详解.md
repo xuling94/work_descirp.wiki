@@ -114,4 +114,123 @@ PS！！GNU的编译器“-M”参数会把一些标准库的头文件也包含�
 # 3 使用变量：
 ## 3.1 变量中的变量
 
+使用“:=”操作符，前面的变量不能使用后面的变量，只能使用前面已定义好了的变量。如：  
 
+    x := foo
+    y := $(x) bar
+    x := later
+
+其等价于：  
+
+    y := foo bar
+    x := later
+
+还有一个比较有用的操作符是“?=”，如：  
+
+    FOO ?= bar
+
+其含义是，如果FOO没有被定义过，那么变量FOO的值就是“bar”，如果FOO先前被定义过，那么这条语将什么也不做。  
+## 3.2 追加变量：
+我们可以使用“+=”操作符给变量追加值，如：  
+
+    objects = main.o foo.o bar.o utils.o
+    objects += another.o 
+
+## 3.3 override指示符：
+如果有变量是通常make的命令行参数设置的，那么Makefile中对这个变量的赋值会被忽略。  
+如果想在Makefile中设置这类参数的值，那么，你可以使用“override”指示符。其语法是：
+
+    override <variable> = <value>
+
+    override <variable> := <value>
+
+    override <variable> += <more text>       #追加
+
+对于多行的变量定义，我在define指示符前，也同样可以使用ovveride指示符，如：
+
+    override define foo
+    bar
+    endef
+
+## 3.4 目标变量：
+    prog : CFLAGS = -g
+    prog : prog.o foo.o bar.o
+    $(CC) $(CFLAGS) prog.o foo.o bar.o
+
+    prog.o : prog.c
+    $(CC) $(CFLAGS) prog.c
+
+    foo.o : foo.c
+    $(CC) $(CFLAGS) foo.c
+
+    bar.o : bar.c
+    $(CC) $(CFLAGS) bar.c
+
+在这个示例中，不管全局的$(CFLAGS)的值是什么，在prog目标及其所引发的所有规则中（prog.o foo.o bar.o的规则），$(CFLAGS)的值都是“-g”  
+## 3.5 模式变量:
+给定一种“模式”，可以把变量定义在符合这种模式的所有目标上,例如，给所有以[.o]结尾的目标定义目标变量：
+
+    %.o : CFLAGS = -O
+
+#4 使用函数：
+## 4.1 替代函数：
+    $(subst <from>,<to>,<text> )   
+
+名称：字符串替换函数——subst。  
+功能：把字串<text>中的<from>字符串替换成<to>。  
+返回：函数返回被替换过后的字符串。  
+
+    $(patsubst <pattern>,<replacement>,<text> ) 
+
+名称：模式字符串替换函数——patsubst。  
+功能：查找<text>中的单词（单词以“空格”、“Tab”或“回车”“换行”分隔）是否符合模式<pattern>，如果匹配的话，则以<replacement>替换。这里，<pattern>可以包括通配符“%”，表示任意长度的字串。如果<replacement>中也包含“%”，那么，<replacement>中的这个“%”将是<pattern>中的那个“%”所代表的字串。（可以用“/”来转义，以“/%”来表示真实含义的“%”字符）  
+返回：函数返回被替换过后的字符串。  
+##4.2 取出空格函数：
+   $(strip <string> )
+
+名称：去空格函数——strip。  
+功能：去掉<string>字串中开头和结尾的空字符。  
+返回：返回被去掉空格的字符串值。 
+## 4.3 查找函数：
+    $(findstring <find>,<in> )
+
+名称：查找字符串函数——findstring。  
+功能：在字串<in>中查找<find>字串。  
+返回：如果找到，那么返回<find>，否则返回空字符串。  
+## 4.4 过滤函数：
+    $(filter <pattern...>,<text> )
+
+名称：过滤函数——filter。  
+功能：以<pattern>模式过滤<text>字符串中的单词，保留符合模式<pattern>的单词。可以有多个模式。  
+返回：返回符合模式<pattern>的字串。  
+
+    $(filter-out <pattern...>,<text> )
+
+名称：反过滤函数——filter-out。  
+功能：以<pattern>模式过滤<text>字符串中的单词，去除符合模式<pattern>的单词。可以有多个模式。  
+返回：返回不符合模式<pattern>的字串。  
+## 4.5 过滤函数：
+    $(sort <list> )
+
+名称：排序函数——sort。  
+功能：给字符串<list>中的单词排序（升序）。  
+返回：返回排序后的字符串。  
+## 4.6 取单词函数：
+    $(word <n>,<text> )
+
+名称：取单词函数——word。  
+功能：取字符串<text>中第<n>个单词。（从一开始）  
+返回：返回字符串<text>中第<n>个单词。如果<n>比<text>中的单词数要大，那么返回空字符串。  
+
+    $(wordlist <s>,<e>,<text> ) 
+
+名称：取单词串函数——wordlist。  
+功能：从字符串\<text>中取从\<s>开始到\<e>的单词串。\<s>和\<e>是一个数字。  
+返回：返回字符串\<text>中从\<s>到\<e>的单词字串。  
+      如果\<s>比\<text>中的单词数要大，那么返回空字符串。如果\<e>大于\<text>的单词数，那么返回从\<s>开始，到\<text>结束的单词串。  
+
+    $(firstword <text> )
+
+名称：首单词函数——firstword。  
+功能：取字符串<text>中的第一个单词。  
+返回：返回字符串<text>的第一个单词。  
